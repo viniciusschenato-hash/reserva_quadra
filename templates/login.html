@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar · Reserva de Quadras{% endblock %}
+{% block classe_main %}login{% endblock %}
+{% block conteudo %}
+<form method="post" class="cartao login-cartao">
+  <h1>Reserva de Quadras</h1>
+  <p class="sub">Acesso do atendente</p>
+  <label>Usuário <input name="login" autofocus required></label>
+  <label>Senha <input name="senha" type="password" required></label>
+  <button type="submit">Entrar</button>
+</form>
+{% endblock %}

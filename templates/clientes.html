@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Clientes · Reserva de Quadras{% endblock %}
+{% block conteudo %}
+<h1>Clientes</h1>
+<div class="duas-colunas">
+  <form method="post" class="cartao">
+    <h2>Novo cadastro</h2>
+    <p class="sub">Vale para o locatário e para os participantes do jogo.</p>
+    <input type="hidden" name="voltar_para" value="{{ voltar_para }}">
+    <label>Nome completo <input name="nome" value="{{ dados.nome }}"></label>
+    <label>Telefone (com DDD) <input name="telefone" value="{{ dados.telefone }}" placeholder="(11) 98765-4321"></label>
+    <label>Endereço <input name="endereco" value="{{ dados.endereco }}"></label>
+    <button type="submit">Cadastrar cliente</button>
+  </form>
+  <section class="cartao">
+    <form method="get" class="busca">
+      <input name="busca" value="{{ busca }}" placeholder="Buscar por nome ou telefone">
+      <button type="submit" class="secundario">Buscar</button>
+    </form>
+    <table>
+      <thead><tr><th>Nome</th><th>Telefone</th><th>Endereço</th></tr></thead>
+      <tbody>
+      {% for c in clientes %}
+        <tr><td>{{ c.nome }}</td><td>{{ c.telefone|telefone }}</td><td>{{ c.endereco }}</td></tr>
+      {% else %}
+        <tr><td colspan="3" class="vazio">Nenhum cliente encontrado.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="sub">{{ clientes|length }} cliente(s)</p>
+  </section>
+</div>
+{% endblock %}

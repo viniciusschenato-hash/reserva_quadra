@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Reserva #{{ r.id }} · Reserva de Quadras{% endblock %}
+{% block conteudo %}
+<h1>Reserva #{{ r.id }} <span class="selo {{ r.status|lower }}">{{ r.status|capitalize }}</span></h1>
+<p class="sub">{{ r.quadra }} · {{ r.data|data_br }} · {{ '%02d:00'|format(r.hora_inicio) }} às {{ '%02d:00'|format(r.hora_fim % 24) }} · Locatário: {{ r.locatario }} · {{ r.valor|moeda }} (sinal {{ r.sinal|moeda }})</p>
+<div class="duas-colunas inverso">
+  <section class="cartao">
+    <h2>Lista de participantes</h2>
+    <p class="sub">Na chegada, marque quem entrou. Quem não estiver na lista não entra.</p>
+    <table>
+      <thead><tr><th>Nome</th><th>Telefone</th><th>Chegada</th></tr></thead>
+      <tbody>
+      {% for p in participantes %}
+        <tr>
+          <td>{{ p.nome }}</td><td>{{ p.telefone|telefone }}</td>
+          <td>
+            <form method="post">
+              <input type="hidden" name="acao" value="presenca"><input type="hidden" name="cliente_id" value="{{ p.id }}">
+              <button class="pequeno {{ '' if p.presente else 'secundario' }}">{{ 'Entrou' if p.presente else 'Marcar entrada' }}</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <form method="post" class="cartao">
+    <h2>Incluir participante</h2>
+    <input type="hidden" name="acao" value="adicionar">
+    <label>Cliente cadastrado
+      <select name="cliente_id">
+        <option value="">Selecione…</option>
+        {% for c in fora %}<option value="{{ c.id }}">{{ c.nome }} · {{ c.telefone|telefone }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Incluir na lista</button>
+    <p class="sub">Chegou alguém sem cadastro? <a href="{{ url_for('clientes', voltar_para=url_for('detalhe_reserva', reserva_id=r.id)) }}">Cadastre agora</a> e depois inclua aqui.</p>
+  </form>
+</div>
+{% endblock %}

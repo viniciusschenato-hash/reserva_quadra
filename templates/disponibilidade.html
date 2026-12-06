@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Disponibilidade · Reserva de Quadras{% endblock %}
+{% block conteudo %}
+<h1>Disponibilidade das quadras</h1>
+<form method="get" class="filtro">
+  <label>Data <input type="date" name="data" value="{{ dia }}"></label>
+  <button type="submit" class="secundario">Consultar</button>
+  <span class="sub">{{ dia|data_br }}</span>
+</form>
+<p class="sub">Cada reserva dura 2 horas. Clique em um horário livre para reservar.</p>
+<table class="grade">
+  <thead>
+    <tr><th>Início</th>{% for g in grade %}<th>{{ g.quadra.nome }}</th>{% endfor %}<th>Valor (2h)</th></tr>
+  </thead>
+  <tbody>
+  {% for h in horas %}
+    <tr>
+      <td class="hora">{{ '%02d:00'|format(h) }} – {{ '%02d:00'|format((h + 2) % 24) }}</td>
+      {% for g in grade %}
+        {% if h in g.livres %}
+          <td><a class="livre" href="{{ url_for('nova_reserva', data=dia, quadra_id=g.quadra.id, hora=h) }}">Livre</a></td>
+        {% else %}
+          <td><span class="ocupado">Ocupado</span></td>
+        {% endif %}
+      {% endfor %}
+      <td class="valor">{{ precos[h]|moeda }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

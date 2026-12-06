@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Reservas do dia · Reserva de Quadras{% endblock %}
+{% block conteudo %}
+<h1>Reservas do dia</h1>
+<form method="get" class="filtro">
+  <label>Data <input type="date" name="data" value="{{ dia }}"></label>
+  <button type="submit" class="secundario">Ver</button>
+  <span class="sub">{{ dia|data_br }}</span>
+</form>
+<table>
+  <thead><tr><th>Quadra</th><th>Horário</th><th>Locatário</th><th>Valor</th><th>Sinal</th><th>Situação</th><th>Participantes</th><th></th></tr></thead>
+  <tbody>
+  {% for r in reservas %}
+    <tr class="{{ 'cancelada' if r.status == 'CANCELADA' }}">
+      <td>{{ r.quadra }}</td>
+      <td>{{ '%02d:00'|format(r.hora_inicio) }} – {{ '%02d:00'|format(r.hora_fim % 24) }}</td>
+      <td>{{ r.locatario }}<br><span class="sub">{{ r.telefone|telefone }}</span></td>
+      <td>{{ r.valor|moeda }}</td>
+      <td>{{ r.sinal|moeda }}</td>
+      <td><span class="selo {{ r.status|lower }}">{{ r.status|capitalize }}</span></td>
+      <td><a href="{{ url_for('detalhe_reserva', reserva_id=r.id) }}">{{ r.participantes }} na lista</a></td>
+      <td class="acoes">
+        {% if r.status == 'PENDENTE' %}
+        <form method="post" action="{{ url_for('registrar_sinal', reserva_id=r.id) }}"><button class="pequeno">Registrar sinal</button></form>
+        {% endif %}
+        {% if r.status != 'CANCELADA' %}
+        <form method="post" action="{{ url_for('cancelar_reserva', reserva_id=r.id) }}"><button class="pequeno perigo">Cancelar</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="vazio">Nenhuma reserva nesta data.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

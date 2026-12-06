@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Reserva de Quadras{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if session.usuario_id %}
+  <header class="topo">
+    <span class="marca">Quadras &middot; Reservas</span>
+    <nav>
+      <a href="{{ url_for('disponibilidade') }}" class="{{ 'ativo' if request.endpoint in ['disponibilidade','nova_reserva'] }}">Disponibilidade</a>
+      <a href="{{ url_for('reservas_do_dia') }}" class="{{ 'ativo' if request.endpoint in ['reservas_do_dia','detalhe_reserva'] }}">Reservas do dia</a>
+      <a href="{{ url_for('clientes') }}" class="{{ 'ativo' if request.endpoint == 'clientes' }}">Clientes</a>
+      <a href="{{ url_for('logout') }}" class="sair">Sair</a>
+    </nav>
+  </header>
+  {% endif %}
+  <main class="{% block classe_main %}conteudo{% endblock %}">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for tipo, msg in mensagens %}<div class="aviso {{ tipo }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

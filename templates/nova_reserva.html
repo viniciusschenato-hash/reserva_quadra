@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Nova reserva · Reserva de Quadras{% endblock %}
+{% block conteudo %}
+<h1>Nova reserva</h1>
+<div class="duas-colunas">
+  <form method="post" class="cartao">
+    <input type="hidden" name="data" value="{{ dia }}">
+    <input type="hidden" name="quadra_id" value="{{ quadra.id }}">
+    <input type="hidden" name="hora" value="{{ hora }}">
+    <label>Locatário
+      <select name="cliente_id">
+        <option value="">Selecione o cliente…</option>
+        {% for c in clientes %}<option value="{{ c.id }}">{{ c.nome }} · {{ c.telefone|telefone }}</option>{% endfor %}
+      </select>
+    </label>
+    <p class="sub">Não achou? <a href="{{ url_for('clientes', voltar_para=request.full_path) }}">Cadastre o cliente</a> e volte.</p>
+    <label class="check"><input type="checkbox" name="sinal_pago"> Sinal de {{ sinal|moeda }} recebido agora</label>
+    <button type="submit">Confirmar reserva</button>
+  </form>
+  <section class="cartao resumo">
+    <h2>Resumo</h2>
+    <dl>
+      <dt>Quadra</dt><dd>{{ quadra.nome }}</dd>
+      <dt>Data</dt><dd>{{ dia|data_br }}</dd>
+      <dt>Horário</dt><dd>{{ '%02d:00'|format(hora) }} às {{ '%02d:00'|format((hora + 2) % 24) }}</dd>
+      <dt>Valor</dt><dd>{{ valor|moeda }}</dd>
+      <dt>Sinal (10%)</dt><dd>{{ sinal|moeda }}</dd>
+    </dl>
+    <p class="sub">Sem o sinal, a reserva fica pendente. Em caso de cancelamento, o sinal não é devolvido.</p>
+  </section>
+</div>
+{% endblock %}
